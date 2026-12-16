@@ -1,0 +1,131 @@
+
+import java.util.*;
+
+public class FoodDeliveryOptimizer {
+
+    // Graph using HashMap
+    static HashMap<String, ArrayList<Edge>> graph = new HashMap<>();
+
+    // Edge class
+    static class Edge {
+        String destination;
+        int distance;
+
+        Edge(String destination, int distance) {
+            this.destination = destination;
+            this.distance = distance;
+        }
+    }
+
+    // Add locations and roads
+    static void addEdge(String source, String destination, int distance) {
+        graph.putIfAbsent(source, new ArrayList<>());
+        graph.putIfAbsent(destination, new ArrayList<>());
+
+        graph.get(source).add(new Edge(destination, distance));
+        graph.get(destination).add(new Edge(source, distance));
+    }
+
+    // Dijkstra Algorithm
+    static void shortestRoute(String start, String end) {
+
+        HashMap<String, Integer> distances = new HashMap<>();
+        HashMap<String, String> previous = new HashMap<>();
+
+        for (String location : graph.keySet()) {
+            distances.put(location, Integer.MAX_VALUE);
+        }
+
+        distances.put(start, 0);
+
+        // Min Heap using PriorityQueue
+        PriorityQueue<String> pq = new PriorityQueue<>(
+            Comparator.comparingInt(distances::get)
+        );
+
+        pq.add(start);
+
+        while (!pq.isEmpty()) {
+
+            String current = pq.poll();
+
+            if (current.equals(end)) {
+                break;
+            }
+
+            for (Edge edge : graph.get(current)) {
+
+                int newDistance =
+                    distances.get(current) + edge.distance;
+
+                if (newDistance < distances.get(edge.destination)) {
+
+                    distances.put(edge.destination, newDistance);
+                    previous.put(edge.destination, current);
+
+                    pq.remove(edge.destination);
+                    pq.add(edge.destination);
+                }
+            }
+        }
+
+        // Display shortest route
+        if (distances.get(end) == Integer.MAX_VALUE) {
+            System.out.println("No route available!");
+            return;
+        }
+
+        ArrayList<String> path = new ArrayList<>();
+
+        String current = end;
+
+        while (current != null) {
+            path.add(current);
+            current = previous.get(current);
+        }
+
+        Collections.reverse(path);
+
+        System.out.println("\nShortest Delivery Route: "
+                           + String.join(" -> ", path));
+
+        System.out.println("Total Distance: "
+                           + distances.get(end) + " KM");
+    }
+
+    public static void main(String[] args) {
+
+        // Create road network
+        addEdge("Restaurant", "A", 4);
+        addEdge("Restaurant", "B", 2);
+        addEdge("A", "B", 1);
+        addEdge("A", "C", 5);
+        addEdge("B", "C", 8);
+        addEdge("B", "D", 10);
+        addEdge("C", "D", 2);
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("FOOD DELIVERY ROUTE OPTIMIZER");
+        System.out.println("--------------------------------");
+
+        System.out.println("Available Locations:");
+        for (String location : graph.keySet()) {
+            System.out.println(location);
+        }
+
+        System.out.print("\nEnter Starting Location: ");
+        String start = sc.nextLine();
+
+        System.out.print("Enter Destination: ");
+        String end = sc.nextLine();
+
+        if (graph.containsKey(start) && graph.containsKey(end)) {
+            shortestRoute(start, end);
+        } else {
+            System.out.println("Invalid Location!");
+        }
+
+        sc.close();
+    }
+}
